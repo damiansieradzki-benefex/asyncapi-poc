@@ -1,0 +1,837 @@
+asyncapi: 3.0.0
+info:
+  title: Companies API Events
+  version: 1.0.0
+  description: >
+    This document describes the asynchronous events published by the Companies
+    API.
+
+    These events are published to Google Pub/Sub using the OneHubEvent schema.
+  contact:
+    name: Benefex
+    url: https://github.com/BenefexLtd/companies-api
+defaultContentType: application/json
+servers:
+  production:
+    host: pubsub.googleapis.com/projects/{projectId}
+    protocol: googlepubsub
+    description: Google Pub/Sub production environment
+    variables:
+      projectId:
+        default: benefex-onehub-prod
+        description: Google Cloud Project ID for production
+  development:
+    host: pubsub.googleapis.com/projects/{projectId}
+    protocol: googlepubsub
+    description: Google Pub/Sub development environment
+    variables:
+      projectId:
+        default: benefex-onehub-dev
+        description: Google Cloud Project ID for development
+channels:
+  CompanyEvents:
+    address: CompanyEvents
+    messages:
+      publishCompanyEvent.message.0:
+        $ref: '#/components/messages/BackgroundImageSetForCompanyEvent'
+      publishCompanyEvent.message.1:
+        $ref: '#/components/messages/BenefitsActivatedEvent'
+      publishCompanyEvent.message.2:
+        $ref: '#/components/messages/BrandingSetForCompanyEvent'
+      publishCompanyEvent.message.3:
+        $ref: '#/components/messages/CompanyCreatedEvent'
+      publishCompanyEvent.message.4:
+        $ref: '#/components/messages/CompanyDeletedEvent'
+      publishCompanyEvent.message.5:
+        $ref: '#/components/messages/CompanyDuplicatedEvent'
+      publishCompanyEvent.message.6:
+        $ref: '#/components/messages/CompanyGoneLiveEvent'
+      publishCompanyEvent.message.7:
+        $ref: '#/components/messages/CompanyUpdatedEvent'
+      publishCompanyEvent.message.8:
+        $ref: '#/components/messages/HomeActivatedEvent'
+      publishCompanyEvent.message.9:
+        $ref: '#/components/messages/LogoSetForCompanyEvent'
+      publishCompanyEvent.message.10:
+        $ref: '#/components/messages/ProductActivatedEvent'
+      publishCompanyEvent.message.11:
+        $ref: '#/components/messages/ValueCreatedEvent'
+      publishCompanyEvent.message.12:
+        $ref: '#/components/messages/ValueUpdatedEvent'
+      publishCompanyEvent.message.13:
+        $ref: '#/components/messages/ValuesSetForCompanyEvent'
+    description: >
+      The CompanyEvents topic is used for publishing all company-related events.
+
+      All events are published using the OneHubEvent schema and include the
+      event type
+
+      as a header called 'message_type'.
+  ContentCreated:
+    address: ContentCreated
+    messages:
+      publishContentCreatedEvent.message:
+        $ref: '#/components/messages/ContentDuplicatedEvent'
+    description: Topic for content creation events
+  CompanyConnectors:
+    address: CompanyConnectors
+    messages:
+      publishCompanyConnectorEvent.message:
+        $ref: '#/components/messages/ConnectorsDuplicatedEvent'
+    description: Topic for company connector events
+operations:
+  publishCompanyEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/CompanyEvents'
+    summary: Publish company-related events
+    messages:
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.0'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.1'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.2'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.3'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.4'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.5'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.6'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.7'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.8'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.9'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.10'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.11'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.12'
+      - $ref: '#/channels/CompanyEvents/messages/publishCompanyEvent.message.13'
+  publishContentCreatedEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/ContentCreated'
+    summary: Publish content creation events
+    messages:
+      - $ref: '#/channels/ContentCreated/messages/publishContentCreatedEvent.message'
+  publishCompanyConnectorEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/CompanyConnectors'
+    summary: Publish company connector events
+    messages:
+      - $ref: >-
+          #/channels/CompanyConnectors/messages/publishCompanyConnectorEvent.message
+components:
+  messages:
+    BackgroundImageSetForCompanyEvent:
+      name: BackgroundImageSetForCompanyEvent
+      title: Background Image Set For Company Event
+      summary: Event published when a background image is set for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - BackgroundImageSetForCompanyEvent
+      examples:
+        - name: BackgroundImageSetForCompanyEventExample
+          summary: Example of a BackgroundImageSetForCompanyEvent
+          headers:
+            message_type: BackgroundImageSetForCompanyEvent
+          payload:
+            id: '12345'
+            name: Example Company
+            status: ACTIVE
+            dataProtectionOfficer: John Doe
+            privacyPolicyLink: https://example.com/privacy
+            createdByUserId: user123
+            createdDate: '2025-09-20T10:00:00Z'
+            values:
+              - id: value1
+                name: Integrity
+                description: We act with integrity in all we do
+                imageUrl: https://example.com/integrity.png
+            archivedValues: []
+            branding:
+              primaryColour: '#FF0000'
+              secondaryColour: '#00FF00'
+              tertiaryColour: '#0000FF'
+              backgroundImage: https://example.com/new-background.jpg
+            logo: https://example.com/logo.png
+            products:
+              - id: product1
+                name: Product 1
+            recognitionSiteName: example-recognition
+            rewardConfigurationId: reward123
+            spokeUri: https://example.com/spoke
+            ssoOnly: false
+            goLiveDate: '2025-10-01T00:00:00Z'
+            lastUpdatedByUserId: user456
+            lastUpdatedDate: '2025-09-23T08:42:00Z'
+            eventCreatedDate: '2025-09-23T08:42:00Z'
+            eventCreatedByUserId: user456
+            isDemo: false
+            salesforceId: SF12345
+            benefitsTenant: tenant1
+            isAiEnabled: true
+            tenantsConfig:
+              tenant1:
+                name: Main Tenant
+                enabled: true
+            updatedFields:
+              - branding.backgroundImage
+    BenefitsActivatedEvent:
+      name: BenefitsActivatedEvent
+      title: Benefits Activated Event
+      summary: Event published when benefits are activated for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - BenefitsActivatedEvent
+    BrandingSetForCompanyEvent:
+      name: BrandingSetForCompanyEvent
+      title: Branding Set For Company Event
+      summary: Event published when branding is set for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - BrandingSetForCompanyEvent
+    CompanyCreatedEvent:
+      name: CompanyCreatedEvent
+      title: Company Created Event
+      summary: Event published when a new company is created
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyCreatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - CompanyCreatedEvent
+      examples:
+        - name: CompanyCreatedEventExample
+          summary: Example of a CompanyCreatedEvent
+          headers:
+            message_type: CompanyCreatedEvent
+          payload:
+            id: '12345'
+            name: Example Company
+            status: ACTIVE
+            dataProtectionOfficer: John Doe
+            privacyPolicyLink: https://example.com/privacy
+            createdByUserId: user123
+            createdBy: Jane Smith
+            createdDate: '2025-09-23T08:42:00Z'
+            values: []
+            archivedValues: []
+            branding:
+              primaryColour: '#FF0000'
+              secondaryColour: '#00FF00'
+              tertiaryColour: '#0000FF'
+              backgroundImage: https://example.com/background.jpg
+            logo: https://example.com/logo.png
+            products:
+              - id: product1
+                name: Product 1
+            recognitionSiteName: example-recognition
+            rewardConfigurationId: reward123
+            spokeUri: https://example.com/spoke
+            ssoOnly: false
+            goLiveDate: '2025-10-01T00:00:00Z'
+            eventCreatedDate: '2025-09-23T08:42:00Z'
+            eventCreatedByUserId: user123
+            isDemo: false
+    CompanyDeletedEvent:
+      name: CompanyDeletedEvent
+      title: Company Deleted Event
+      summary: Event published when a company is deleted
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyDeletedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - CompanyDeletedEvent
+    CompanyDuplicatedEvent:
+      name: CompanyDuplicatedEvent
+      title: Company Duplicated Event
+      summary: Event published when a company is duplicated
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyDuplicatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - CompanyDuplicatedEvent
+    CompanyGoneLiveEvent:
+      name: CompanyGoneLiveEvent
+      title: Company Gone Live Event
+      summary: Event published when a company goes live
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - CompanyGoneLiveEvent
+    CompanyUpdatedEvent:
+      name: CompanyUpdatedEvent
+      title: Company Updated Event
+      summary: Event published when a company is updated
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - CompanyUpdatedEvent
+      examples:
+        - name: CompanyUpdatedEventExample
+          summary: Example of a CompanyUpdatedEvent
+          headers:
+            message_type: CompanyUpdatedEvent
+          payload:
+            id: '12345'
+            name: Example Company
+            status: ACTIVE
+            dataProtectionOfficer: John Doe
+            privacyPolicyLink: https://example.com/privacy
+            createdByUserId: user123
+            createdDate: '2025-09-20T10:00:00Z'
+            values:
+              - id: value1
+                name: Integrity
+                description: We act with integrity in all we do
+                imageUrl: https://example.com/integrity.png
+            archivedValues: []
+            branding:
+              primaryColour: '#FF0000'
+              secondaryColour: '#00FF00'
+              tertiaryColour: '#0000FF'
+              backgroundImage: https://example.com/background.jpg
+            logo: https://example.com/logo.png
+            products:
+              - id: product1
+                name: Product 1
+            recognitionSiteName: example-recognition
+            rewardConfigurationId: reward123
+            spokeUri: https://example.com/spoke
+            ssoOnly: false
+            goLiveDate: '2025-10-01T00:00:00Z'
+            lastUpdatedByUserId: user456
+            lastUpdatedDate: '2025-09-23T08:42:00Z'
+            eventCreatedDate: '2025-09-23T08:42:00Z'
+            eventCreatedByUserId: user456
+            isDemo: false
+            salesforceId: SF12345
+            benefitsTenant: tenant1
+            isAiEnabled: true
+            tenantsConfig:
+              tenant1:
+                name: Main Tenant
+                enabled: true
+            updatedFields:
+              - name
+              - branding
+    HomeActivatedEvent:
+      name: HomeActivatedEvent
+      title: Home Activated Event
+      summary: Event published when home is activated for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - HomeActivatedEvent
+    LogoSetForCompanyEvent:
+      name: LogoSetForCompanyEvent
+      title: Logo Set For Company Event
+      summary: Event published when a logo is set for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - LogoSetForCompanyEvent
+    ProductActivatedEvent:
+      name: ProductActivatedEvent
+      title: Product Activated Event
+      summary: Event published when a product is activated for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - ProductActivatedEvent
+    ValueCreatedEvent:
+      name: ValueCreatedEvent
+      title: Value Created Event
+      summary: Event published when a value is created for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/ValueCreatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - ValueCreatedEvent
+    ValueUpdatedEvent:
+      name: ValueUpdatedEvent
+      title: Value Updated Event
+      summary: Event published when a value is updated for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/ValueUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - ValueUpdatedEvent
+    ValuesSetForCompanyEvent:
+      name: ValuesSetForCompanyEvent
+      title: Values Set For Company Event
+      summary: Event published when values are set for a company
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/CompanyUpdatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - ValuesSetForCompanyEvent
+    ContentDuplicatedEvent:
+      name: ContentDuplicatedEvent
+      title: Content Duplicated Event
+      summary: Event published when content is duplicated
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/ContentDuplicatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - ContentDuplicatedEvent
+    ConnectorsDuplicatedEvent:
+      name: ConnectorsDuplicatedEvent
+      title: Connectors Duplicated Event
+      summary: Event published when connectors are duplicated
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/CompanyEventTrait'
+      payload:
+        $ref: '#/components/schemas/ConnectorsDuplicatedEvent'
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            enum:
+              - ConnectorsDuplicatedEvent
+  schemas:
+    CompanyUpdatedEvent:
+      type: object
+      description: Event published when a company is updated
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              description: The ID of the company
+            name:
+              type: string
+              description: The name of the company
+            status:
+              type: string
+              description: The status of the company
+            dataProtectionOfficer:
+              type: string
+              description: The data protection officer of the company
+            privacyPolicyLink:
+              type: string
+              description: The privacy policy link of the company
+            createdByUserId:
+              type: string
+              description: The ID of the user who created the company
+            createdDate:
+              type: string
+              format: date-time
+              description: The date and time when the company was created
+            values:
+              type: array
+              description: The values of the company
+              items:
+                $ref: '#/components/schemas/ValueDto'
+            archivedValues:
+              type: array
+              description: The archived values of the company
+              items:
+                $ref: '#/components/schemas/ValueDto'
+            branding:
+              $ref: '#/components/schemas/BrandingDto'
+              description: The branding of the company
+            logo:
+              type: string
+              description: The logo of the company
+            products:
+              type: array
+              description: The products of the company
+              items:
+                $ref: '#/components/schemas/Product'
+            recognitionSiteName:
+              type: string
+              description: The recognition site name of the company
+            rewardConfigurationId:
+              type: string
+              description: The reward configuration ID of the company
+            spokeUri:
+              type: string
+              description: The spoke URI of the company
+            ssoOnly:
+              type: boolean
+              description: Whether the company is SSO only
+            goLiveDate:
+              type: string
+              format: date-time
+              description: The date and time when the company went live
+            lastUpdatedByUserId:
+              type: string
+              description: The ID of the user who last updated the company
+            lastUpdatedDate:
+              type: string
+              format: date-time
+              description: The date and time when the company was last updated
+            isDemo:
+              type: boolean
+              description: Whether the company is a demo
+            salesforceId:
+              type: string
+              description: The Salesforce ID of the company
+            benefitsTenant:
+              type: string
+              description: The benefits tenant of the company
+            isAiEnabled:
+              type: boolean
+              description: Whether AI is enabled for the company
+            tenantsConfig:
+              type: object
+              description: The tenants configuration of the company
+            updatedFields:
+              type: array
+              description: The fields that were updated
+              items:
+                type: string
+          required:
+            - id
+            - name
+            - status
+    CompanyCreatedEvent:
+      type: object
+      description: Event published when a company is created
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              description: The ID of the company
+            name:
+              type: string
+              description: The name of the company
+            status:
+              type: string
+              description: The status of the company
+            dataProtectionOfficer:
+              type: string
+              description: The data protection officer of the company
+            privacyPolicyLink:
+              type: string
+              description: The privacy policy link of the company
+            createdByUserId:
+              type: string
+              description: The ID of the user who created the company
+            createdBy:
+              type: string
+              description: The name of the user who created the company
+            createdDate:
+              type: string
+              format: date-time
+              description: The date and time when the company was created
+            values:
+              type: array
+              description: The values of the company
+              items:
+                $ref: '#/components/schemas/ValueDto'
+            archivedValues:
+              type: array
+              description: The archived values of the company
+              items:
+                $ref: '#/components/schemas/ValueDto'
+            branding:
+              $ref: '#/components/schemas/Branding'
+              description: The branding of the company
+            logo:
+              type: string
+              description: The logo of the company
+            products:
+              type: array
+              description: The products of the company
+              items:
+                $ref: '#/components/schemas/Product'
+            recognitionSiteName:
+              type: string
+              description: The recognition site name of the company
+            rewardConfigurationId:
+              type: string
+              description: The reward configuration ID of the company
+            spokeUri:
+              type: string
+              description: The spoke URI of the company
+            ssoOnly:
+              type: boolean
+              description: Whether the company is SSO only
+            goLiveDate:
+              type: string
+              format: date-time
+              description: The date and time when the company went live
+            isDemo:
+              type: boolean
+              description: Whether the company is a demo
+          required:
+            - id
+            - name
+            - status
+    CompanyDeletedEvent:
+      type: object
+      description: Event published when a company is deleted
+      allOf:
+        - type: object
+          properties:
+            id:
+              type: string
+              description: The ID of the company
+            name:
+              type: string
+              description: The name of the company
+          required:
+            - id
+            - name
+    CompanyDuplicatedEvent:
+      type: object
+      description: Event published when a company is duplicated
+      allOf:
+        - type: object
+          properties:
+            sourceCompanyId:
+              type: string
+              description: The ID of the source company
+            targetCompanyId:
+              type: string
+              description: The ID of the target company
+          required:
+            - sourceCompanyId
+            - targetCompanyId
+    ValueCreatedEvent:
+      type: object
+      description: Event published when a value is created for a company
+      allOf:
+        - type: object
+          properties:
+            companyId:
+              type: string
+              description: The ID of the company
+            value:
+              $ref: '#/components/schemas/ValueDto'
+              description: The created value
+          required:
+            - companyId
+            - value
+    ValueUpdatedEvent:
+      type: object
+      description: Event published when a value is updated for a company
+      allOf:
+        - type: object
+          properties:
+            companyId:
+              type: string
+              description: The ID of the company
+            value:
+              $ref: '#/components/schemas/ValueDto'
+              description: The updated value
+          required:
+            - companyId
+            - value
+    ContentDuplicatedEvent:
+      type: object
+      description: Event published when content is duplicated
+      allOf:
+        - type: object
+          properties:
+            sourceCompanyId:
+              type: string
+              description: The ID of the source company
+            targetCompanyId:
+              type: string
+              description: The ID of the target company
+          required:
+            - sourceCompanyId
+            - targetCompanyId
+    ConnectorsDuplicatedEvent:
+      type: object
+      description: Event published when connectors are duplicated
+      allOf:
+        - type: object
+          properties:
+            sourceCompanyId:
+              type: string
+              description: The ID of the source company
+            targetCompanyId:
+              type: string
+              description: The ID of the target company
+          required:
+            - sourceCompanyId
+            - targetCompanyId
+    ValueDto:
+      type: object
+      description: Data transfer object for a company value
+      properties:
+        id:
+          type: string
+          description: The ID of the value
+        name:
+          type: string
+          description: The name of the value
+        description:
+          type: string
+          description: The description of the value
+        imageUrl:
+          type: string
+          description: The URL of the value's image
+      required:
+        - id
+        - name
+    BrandingDto:
+      type: object
+      description: Data transfer object for company branding
+      properties:
+        primaryColour:
+          type: string
+          description: The primary color of the branding
+        secondaryColour:
+          type: string
+          description: The secondary color of the branding
+        tertiaryColour:
+          type: string
+          description: The tertiary color of the branding
+        backgroundImage:
+          type: string
+          description: The background image of the branding
+    Branding:
+      type: object
+      description: Company branding
+      properties:
+        primaryColour:
+          type: string
+          description: The primary color of the branding
+        secondaryColour:
+          type: string
+          description: The secondary color of the branding
+        tertiaryColour:
+          type: string
+          description: The tertiary color of the branding
+        backgroundImage:
+          type: string
+          description: The background image of the branding
+    Product:
+      type: object
+      description: A product associated with a company
+      properties:
+        id:
+          type: string
+          description: The ID of the product
+        name:
+          type: string
+          description: The name of the product
+      required:
+        - id
+        - name
+  messageTraits:
+    CompanyEventTrait:
+      headers:
+        type: object
+        properties:
+          message_type:
+            type: string
+            description: The type of the message

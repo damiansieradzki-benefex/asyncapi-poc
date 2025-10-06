@@ -1,0 +1,98 @@
+{
+  "type" : "object",
+  "description" : "Event published when a company is created",
+  "allOf" : [ {
+    "type" : "object",
+    "properties" : {
+      "id" : {
+        "type" : "string",
+        "description" : "The ID of the company"
+      },
+      "name" : {
+        "type" : "string",
+        "description" : "The name of the company"
+      },
+      "status" : {
+        "type" : "string",
+        "description" : "The status of the company"
+      },
+      "dataProtectionOfficer" : {
+        "type" : "string",
+        "description" : "The data protection officer of the company"
+      },
+      "privacyPolicyLink" : {
+        "type" : "string",
+        "description" : "The privacy policy link of the company"
+      },
+      "createdByUserId" : {
+        "type" : "string",
+        "description" : "The ID of the user who created the company"
+      },
+      "createdBy" : {
+        "type" : "string",
+        "description" : "The name of the user who created the company"
+      },
+      "createdDate" : {
+        "type" : "string",
+        "format" : "date-time",
+        "description" : "The date and time when the company was created"
+      },
+      "values" : {
+        "type" : "array",
+        "description" : "The values of the company",
+        "items" : {
+          "$ref" : "#/components/schemas/ValueDto"
+        }
+      },
+      "archivedValues" : {
+        "type" : "array",
+        "description" : "The archived values of the company",
+        "items" : {
+          "$ref" : "#/components/schemas/ValueDto"
+        }
+      },
+      "branding" : {
+        "$ref" : "#/components/schemas/Branding",
+        "description" : "The branding of the company"
+      },
+      "logo" : {
+        "type" : "string",
+        "description" : "The logo of the company"
+      },
+      "products" : {
+        "type" : "array",
+        "description" : "The products of the company",
+        "items" : {
+          "$ref" : "#/components/schemas/Product"
+        }
+      },
+      "recognitionSiteName" : {
+        "type" : "string",
+        "description" : "The recognition site name of the company"
+      },
+      "rewardConfigurationId" : {
+        "type" : "string",
+        "description" : "The reward configuration ID of the company"
+      },
+      "spokeUri" : {
+        "type" : "string",
+        "description" : "The spoke URI of the company"
+      },
+      "ssoOnly" : {
+        "type" : "boolean",
+        "description" : "Whether the company is SSO only"
+      },
+      "goLiveDate" : {
+        "type" : "string",
+        "format" : "date-time",
+        "description" : "The date and time when the company went live"
+      },
+      "isDemo" : {
+        "type" : "boolean",
+        "description" : "Whether the company is a demo"
+      }
+    },
+    "required" : [ "id", "name", "status" ]
+  } ],
+  "$schema" : "http://json-schema.org/draft-07/schema#"
+}

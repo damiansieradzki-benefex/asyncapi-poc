@@ -1,0 +1,32 @@
+{
+  "type" : "record",
+  "name" : "UserEvent",
+  "namespace" : "dm.java.it.avropoc.event",
+  "fields" : [ {
+    "name" : "email",
+    "type" : "string"
+  }, {
+    "name" : "eventId",
+    "type" : "string"
+  }, {
+    "name" : "eventType",
+    "type" : {
+      "type" : "enum",
+      "name" : "EventType",
+      "namespace" : "dm.java.it.avropoc.event.UserEvent",
+      "symbols" : [ "USER_CREATED", "USER_UPDATED", "USER_DELETED", "USER_LOGIN", "USER_LOGOUT" ]
+    }
+  }, {
+    "name" : "metadata",
+    "type" : ["null", "string"]
+  }, {
+    "name" : "timestamp",
+    "type" : ["null", "float"]
+  }, {
+    "name" : "userId",
+    "type" : "string"
+  }, {
+    "name" : "userName",
+    "type" : "string"
+  } ]
+}
